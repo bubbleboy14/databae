@@ -51,11 +51,11 @@ class ModelCore(DeclarativeBase):
             log("retrying put operation")
             put_multi([self], session)
 
-    def otherwith(self, prop, val):
+    def otherwith(self, prop, val, new=False): # (new: not saved yet - any other one)
         k = self._schema[prop]
         c = self.__class__
         col = getattr(c, prop)
-        q = c.query(c.key != self.key)
+        q = new and c.query() or c.query(c.key != self.key)
         print("checking", c.__name__, "for", prop, k, "=", val)
         if k.endswith("list"):
             for v in val:
