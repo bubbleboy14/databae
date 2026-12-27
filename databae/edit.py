@@ -29,10 +29,14 @@ def edit(data, session="main", blobifier=None):
     extant = haskey and get(data["key"], session)
     blobifier and blobify(data, blobifier, extant)
     ent = extant or get_model(data["modelName"])()
-    if haskey: # what about nokey uniqueness checks?
+    if haskey:
         editFailure = ent.beforeedit(data)
         if editFailure:
             return editFailure
+    else: # a new one - its unique columns, against everyone else's
+        for prop in ent._unique_cols:
+            if data.get(prop) and ent.otherwith(prop, data[prop], True):
+                return "%s must be unique"%(prop,)
     for propname, val in list(data.items()):
         if propname in ent._schema:
             if val:
